@@ -1,0 +1,409 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Checklist de Mobilização — CW50928 Arteris Fluminense</title>
+<style>
+  *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+  :root {
+    --green: #1D9E75; --green-light: #E1F5EE; --green-dark: #085041;
+    --blue-light: #E6F1FB; --blue-dark: #0C447C;
+    --amber-light: #FAEEDA; --amber-dark: #633806;
+    --purple-light: #EEEDFE; --purple-dark: #3C3489;
+    --gray-light: #F1EFE8; --gray-dark: #444441;
+    --red-light: #FCEBEB; --red-dark: #791F1F;
+    --text: #1a1a1a; --text-muted: #666; --text-hint: #999;
+    --border: #e0e0e0; --surface: #f8f8f6; --white: #fff;
+    --radius: 10px; --radius-sm: 6px;
+  }
+  body { font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', system-ui, sans-serif; background: var(--surface); color: var(--text); min-height: 100vh; font-size: 14px; line-height: 1.6; }
+  .page-wrap { max-width: 860px; margin: 0 auto; padding: 2rem 1.5rem 4rem; }
+
+  .page-header { background: var(--white); border: 1px solid var(--border); border-radius: var(--radius); padding: 1.75rem 2rem; margin-bottom: 1.25rem; }
+  .header-top { display: flex; align-items: flex-start; justify-content: space-between; gap: 1rem; flex-wrap: wrap; margin-bottom: 1rem; }
+  .brand { display: flex; align-items: center; gap: 10px; }
+  .brand-dot { width: 36px; height: 36px; background: var(--green); border-radius: 50%; display: flex; align-items: center; justify-content: center; flex-shrink: 0; }
+  .brand-dot svg { width: 18px; height: 18px; fill: white; }
+  .brand-name { font-size: 14px; font-weight: 600; color: var(--text); display: block; }
+  .brand-sub { font-size: 11px; color: var(--text-muted); }
+  .contract-tag { font-size: 11px; font-weight: 600; background: var(--green-light); color: var(--green-dark); padding: 3px 12px; border-radius: 99px; white-space: nowrap; }
+  .page-title { font-size: 22px; font-weight: 700; margin-bottom: 3px; }
+  .page-sub { font-size: 12px; color: var(--text-muted); }
+
+  .sync-bar { display: flex; align-items: center; gap: 8px; margin-top: 1rem; padding: 8px 12px; background: var(--surface); border-radius: var(--radius-sm); font-size: 12px; color: var(--text-muted); border: 1px solid var(--border); }
+  .sync-dot { width: 7px; height: 7px; border-radius: 50%; background: #aaa; flex-shrink: 0; transition: background 0.3s; }
+  .sync-dot.ok { background: var(--green); }
+  .sync-dot.loading { background: #FAC775; animation: pulse 1s infinite; }
+  .sync-dot.err { background: #E24B4A; }
+  @keyframes pulse { 0%,100%{opacity:1}50%{opacity:0.4} }
+  .sync-text { flex: 1; }
+  .sync-time { font-size: 11px; color: var(--text-hint); }
+
+  .progress-section { margin-top: 1.25rem; }
+  .progress-meta { display: flex; justify-content: space-between; font-size: 12px; color: var(--text-muted); margin-bottom: 5px; }
+  .progress-meta strong { color: var(--green-dark); font-size: 13px; }
+  .progress-bg { background: #e8e8e8; border-radius: 99px; height: 7px; }
+  .progress-fill { height: 7px; border-radius: 99px; background: var(--green); transition: width 0.4s ease; }
+
+  .stats-grid { display: grid; grid-template-columns: repeat(4, 1fr); gap: 10px; margin-bottom: 1.25rem; }
+  .stat-card { background: var(--white); border: 1px solid var(--border); border-radius: var(--radius); padding: 12px; text-align: center; }
+  .stat-num { font-size: 26px; font-weight: 700; color: var(--text); }
+  .stat-lbl { font-size: 11px; color: var(--text-muted); margin-top: 2px; line-height: 1.3; }
+
+  .filters { display: flex; gap: 7px; flex-wrap: wrap; margin-bottom: 1.25rem; align-items: center; }
+  .filters span { font-size: 12px; color: var(--text-muted); }
+  .filter-btn { font-size: 12px; padding: 4px 13px; border-radius: 99px; border: 1px solid var(--border); background: var(--white); color: var(--text-muted); cursor: pointer; transition: all 0.15s; font-family: inherit; }
+  .filter-btn:hover { border-color: var(--green); color: var(--green-dark); }
+  .filter-btn.active { background: var(--green); color: #fff; border-color: var(--green); font-weight: 600; }
+
+  .frente { background: var(--white); border: 1px solid var(--border); border-radius: var(--radius); margin-bottom: 10px; overflow: hidden; }
+  .frente-header { display: flex; align-items: center; gap: 10px; padding: 13px 16px; cursor: pointer; user-select: none; transition: background 0.12s; border-bottom: 1px solid transparent; }
+  .frente-header:hover { background: var(--surface); }
+  .frente-header.open { border-bottom-color: var(--border); }
+  .frente-icon { width: 30px; height: 30px; border-radius: var(--radius-sm); display: flex; align-items: center; justify-content: center; flex-shrink: 0; font-size: 15px; }
+  .frente-title { font-size: 13px; font-weight: 600; color: var(--text); flex: 1; }
+  .frente-badge { font-size: 10px; padding: 2px 9px; border-radius: 99px; font-weight: 600; white-space: nowrap; }
+  .badge-ti { background: var(--blue-light); color: var(--blue-dark); }
+  .badge-gest { background: var(--green-light); color: var(--green-dark); }
+  .badge-rh { background: var(--amber-light); color: var(--amber-dark); }
+  .badge-lider { background: var(--purple-light); color: var(--purple-dark); }
+  .badge-todos { background: var(--gray-light); color: var(--gray-dark); }
+  .frente-count { font-size: 11px; color: var(--text-muted); white-space: nowrap; }
+  .chevron { width: 15px; height: 15px; color: var(--text-hint); transition: transform 0.2s; flex-shrink: 0; }
+  .chevron.open { transform: rotate(180deg); }
+
+  .items-list { display: none; }
+  .items-list.open { display: block; }
+  .item { display: flex; align-items: flex-start; gap: 11px; padding: 10px 16px; cursor: pointer; transition: background 0.1s; }
+  .item:hover { background: #fafafa; }
+  .item + .item { border-top: 1px solid #f0f0f0; }
+  .item-cb { width: 15px; height: 15px; margin-top: 2px; accent-color: var(--green); flex-shrink: 0; cursor: pointer; }
+  .item-body { flex: 1; min-width: 0; }
+  .item-row { display: flex; align-items: flex-start; gap: 8px; flex-wrap: wrap; }
+  .item-text { font-size: 13px; color: var(--text); line-height: 1.5; flex: 1; min-width: 180px; }
+  .item-text.done { text-decoration: line-through; color: var(--text-hint); }
+  .item-meta { font-size: 11px; color: var(--text-muted); margin-top: 3px; line-height: 1.4; }
+  .priority { font-size: 10px; font-weight: 600; padding: 2px 7px; border-radius: 99px; white-space: nowrap; flex-shrink: 0; margin-top: 2px; }
+  .p-alta { background: var(--red-light); color: var(--red-dark); }
+  .p-media { background: var(--amber-light); color: var(--amber-dark); }
+  .p-baixa { background: var(--green-light); color: var(--green-dark); }
+
+  .page-footer { margin-top: 2rem; text-align: center; font-size: 11px; color: var(--text-hint); }
+
+  @media (max-width: 600px) {
+    .stats-grid { grid-template-columns: repeat(2,1fr); }
+    .page-title { font-size: 18px; }
+    .header-top { flex-direction: column; }
+  }
+  @media print {
+    .filters, .sync-bar { display: none; }
+    .items-list { display: block !important; }
+    .chevron { display: none; }
+    body { background: white; }
+  }
+</style>
+</head>
+<body>
+<div class="page-wrap">
+
+  <div class="page-header">
+    <div class="header-top">
+      <div class="brand">
+        <div class="brand-dot"><svg viewBox="0 0 24 24"><path d="M9 16.17L4.83 12l-1.42 1.41L9 19 21 7l-1.41-1.41z"/></svg></div>
+        <div>
+          <span class="brand-name">Embrasca — Soluções Sustentáveis</span>
+          <span class="brand-sub">Empresa Brasileira de Serviços e Consultoria Ambiental</span>
+        </div>
+      </div>
+      <span class="contract-tag">Contrato CW50928</span>
+    </div>
+    <div class="page-title">Checklist de mobilização do projeto</div>
+    <div class="page-sub">Arteris Fluminense · Diagnóstico IFC/PDS-ANTT · Execução: 08/06/2026 – 08/10/2026</div>
+    <div class="sync-bar">
+      <div class="sync-dot loading" id="sync-dot"></div>
+      <span class="sync-text" id="sync-text">Conectando ao Firebase...</span>
+      <span class="sync-time" id="sync-time"></span>
+    </div>
+    <div class="progress-section">
+      <div class="progress-meta">
+        <span>Progresso geral da equipe</span>
+        <strong id="pct-label">0%</strong>
+      </div>
+      <div class="progress-bg"><div class="progress-fill" id="progress-fill" style="width:0%"></div></div>
+    </div>
+  </div>
+
+  <div class="stats-grid">
+    <div class="stat-card"><div class="stat-num" id="s-total">—</div><div class="stat-lbl">Total de itens</div></div>
+    <div class="stat-card"><div class="stat-num" id="s-done">—</div><div class="stat-lbl">Concluídos</div></div>
+    <div class="stat-card"><div class="stat-num" id="s-alta">—</div><div class="stat-lbl">Alta prioridade pendentes</div></div>
+    <div class="stat-card"><div class="stat-num" id="s-frentes">—</div><div class="stat-lbl">Frentes com pendências</div></div>
+  </div>
+
+  <div class="filters">
+    <span>Filtrar:</span>
+    <button class="filter-btn active" data-filter="all">Todos</button>
+    <button class="filter-btn" data-filter="alta">🔴 Alta prioridade</button>
+    <button class="filter-btn" data-filter="pendentes">Pendentes</button>
+    <button class="filter-btn" data-filter="concluidos">Concluídos</button>
+  </div>
+
+  <div id="frentes-container"></div>
+
+  <div class="page-footer">
+    Embrasca · Contrato CW50928 · Progresso sincronizado via Firebase · <span id="gen-date"></span>
+  </div>
+</div>
+
+<!-- Firebase SDKs -->
+<script type="module">
+import { initializeApp } from "https://www.gstatic.com/firebasejs/10.12.0/firebase-app.js";
+import { getDatabase, ref, onValue, update } from "https://www.gstatic.com/firebasejs/10.12.0/firebase-database.js";
+
+const firebaseConfig = {
+  apiKey: "AIzaSyBSlquQqlkrPDLM8-jRbUQcIP57iP0-rWs",
+  authDomain: "embrasca-cw50928.firebaseapp.com",
+  databaseURL: "https://embrasca-cw50928-default-rtdb.firebaseio.com",
+  projectId: "embrasca-cw50928",
+  storageBucket: "embrasca-cw50928.firebasestorage.app",
+  messagingSenderId: "65387329800",
+  appId: "1:65387329800:web:a8b8b381a700ec27f554bd"
+};
+
+const app = initializeApp(firebaseConfig);
+const db = getDatabase(app);
+const checklistRef = ref(db, 'checklist/cw50928');
+
+const DATA = [
+  { id:"juridico", icon:"⚖️", iconBg:"#EEEDFE", title:"Obrigações contratuais e jurídicas", badge:"badge-lider", badgeLabel:"Liderança",
+    items:[
+      {id:"j1",text:"Registrar ART junto ao CREA (obrigatório antes da 1ª fatura)",meta:"Responsável: Beatriz Lora (CRBio 047189) — 1ª fatura só é paga após apresentação",priority:"alta"},
+      {id:"j2",text:"Confirmar acesso ao Portal de Pagamentos Arteris e obter número do PC",meta:"Sem o número do PC a nota fiscal não é aceita pelo sistema SAP",priority:"alta"},
+      {id:"j3",text:"Realizar Integração SESMT com Técnico de Segurança da Arteris antes do início",meta:"Obrigatório por cláusula 8.1.1 — toda a equipe que acessa dependências da Arteris",priority:"alta"},
+      {id:"j4",text:"Confirmar acesso ao sistema APM — Arteris Portfolio Management",meta:"Medições entre dia 11 e dia 10 do mês seguinte — Arteris avalia avanços semanalmente",priority:"alta"},
+      {id:"j5",text:"Confirmar se a Arteris Fluminense é beneficiária do REIDI",meta:"Verificar em arteris.com.br/fornecedores — impacta alíquota de PIS/COFINS na NF",priority:"media"},
+      {id:"j6",text:"Comunicar à equipe o nº do contrato CW50928 e nº SAP para todas as NFs",meta:"Exigência do item 7 das Condições Específicas — NF sem esses dados não é processada",priority:"alta"},
+    ]},
+  { id:"ti", icon:"💻", iconBg:"#E6F1FB", title:"TI — infraestrutura e licenças", badge:"badge-ti", badgeLabel:"TI",
+    items:[
+      {id:"t1",text:"Criar contas de e-mail @embrasca.com.br para todos os membros do projeto",meta:"Obrigatório para comunicação oficial com a Arteris",priority:"alta"},
+      {id:"t2",text:"Criar e publicar POP: uso exclusivo do e-mail institucional em toda comunicação do projeto",meta:"Inclui reuniões, envio de documentos, notas técnicas e registros de ata",priority:"alta"},
+      {id:"t3",text:"Criar planos de fundo Teams padronizados (versão externa e versão interna)",meta:"Externa: logo + CW50928 Arteris Fluminense | Interna: só logo Embrasca",priority:"media"},
+      {id:"t4",text:"Provisionar licenças Microsoft 365 (Teams + SharePoint/OneDrive) para toda a equipe",meta:"Equipe base: Beatriz, Cristiane, Flaviane + especialistas complementares",priority:"alta"},
+      {id:"t5",text:"Criar canal/site do projeto no SharePoint ou Teams para centralizar documentos",meta:"Base da gestão documental — estrutura de pastas por produto e PDS",priority:"alta"},
+      {id:"t6",text:"Configurar permissões de acesso por perfil (leitura x edição) no repositório",meta:"Evita sobrescrição de versões e garante rastreabilidade de autoria",priority:"media"},
+      {id:"t7",text:"Configurar backup automático dos documentos do projeto",meta:"Recomendado: OneDrive com versionamento ativado — mínimo semanal",priority:"media"},
+      {id:"t8",text:"Avaliar necessidade de VPN ou acesso remoto seguro ao APM da Arteris",meta:"Confirmar com ponto focal técnico da Arteris na reunião de kick-off",priority:"baixa"},
+    ]},
+  { id:"documental", icon:"📁", iconBg:"#E1F5EE", title:"Gestão documental — critérios e estrutura", badge:"badge-gest", badgeLabel:"Gestão",
+    items:[
+      {id:"d1",text:"Definir estrutura de pastas do projeto (por produto, PDS, tipo de documento)",meta:"Sugestão: 01_Produto1 / 02_Produto2 / 03_Planos / 04_Comunicações / 05_NFs / 06_Evidências_Arteris",priority:"alta"},
+      {id:"d2",text:"Criar e publicar POP de nomenclatura de arquivos (código + tipo + versão + data)",meta:"Padrão: CW50928_[tipo]_[assunto]_v1.0_AAAAMMDD",priority:"alta"},
+      {id:"d3",text:"Definir política de versionamento: rascunho (v0.x) → revisão (v1.0) → entregue (vFinal)",meta:"Garante rastreabilidade de cada versão entregue à Arteris",priority:"alta"},
+      {id:"d4",text:"Criar Lista Mestra de Documentos do Projeto",meta:"Saída prevista nas Semanas 1 e 2 pela proposta técnica — manter atualizada",priority:"alta"},
+      {id:"d5",text:"Criar pasta para documentos recebidos da Arteris (evidências, políticas, relatórios)",meta:"Nomenclatura: RECEBIDO_[tema]_[data] — nunca alterar arquivos originais",priority:"alta"},
+      {id:"d6",text:"Definir política de envio de entregáveis: canal, formato (PDF + editável) e prazo de revisão",meta:"Alinhado com o fluxo de medição do APM",priority:"media"},
+      {id:"d7",text:"Criar modelo padronizado de ata de reunião (data, participantes, decisões, responsáveis, prazo)",meta:"Obrigatório — interações com agentes da Arteris devem ser registradas (cláusula 11.12)",priority:"alta"},
+      {id:"d8",text:"Definir tempo de retenção dos documentos pós-contrato",meta:"Mínimo: até 08/01/2027 (fim da vigência) + período legal aplicável",priority:"baixa"},
+    ]},
+  { id:"rastreabilidade", icon:"📊", iconBg:"#FAEEDA", title:"Rastreabilidade e controle do trabalho", badge:"badge-gest", badgeLabel:"Gestão",
+    items:[
+      {id:"r1",text:"Criar cronograma detalhado das 16 semanas com marcos, responsáveis e entregáveis",meta:"P1 (sem 1-2) → P2 (sem 3-4) → P3 (sem 5-12, 10 subprodutos) → P4 (sem 13-16)",priority:"alta"},
+      {id:"r2",text:"Definir ferramenta de rastreamento de tarefas (Planner/Teams, Asana ou planilha)",meta:"Deve permitir visibilidade da equipe e do gestor — vinculada ao cronograma das 16 semanas",priority:"alta"},
+      {id:"r3",text:"Criar cadência de reuniões: semanal interna + quinzenal com ponto focal Arteris",meta:"Alinhado com ciclo de medição do APM — Arteris avalia avanços semanalmente",priority:"media"},
+      {id:"r4",text:"Criar planilha de timesheet: horas por profissional e por produto",meta:"Exigência contratual — deve acompanhar a nota fiscal (cláusula 3.3)",priority:"alta"},
+      {id:"r5",text:"Criar painel de avanços percentuais para lançamento no APM (dias 11 a 10)",meta:"Percentual por atividade e produto — Arteris pode aprovar, reprovar ou solicitar revisão",priority:"alta"},
+      {id:"r6",text:"Definir indicadores do projeto: % entregáveis, % gaps identificados, nº planos estruturados",meta:"Facilita a apresentação executiva do Produto 4 (semanas 13-16)",priority:"media"},
+    ]},
+  { id:"comunicacao", icon:"💬", iconBg:"#F1EFE8", title:"Comunicação e identidade do projeto", badge:"badge-todos", badgeLabel:"Toda equipe",
+    items:[
+      {id:"c1",text:"Publicar POP de comunicação interna: e-mail, Teams, decisões formais x informais",meta:"Define canal certo para cada tipo de mensagem",priority:"media"},
+      {id:"c2",text:"Criar assinatura de e-mail padronizada para todos os membros",meta:"Nome, cargo no projeto, telefone e contatos Embrasca",priority:"media"},
+      {id:"c3",text:"Criar plano de fundo Teams externo: logo Embrasca + Projeto CW50928 Arteris Fluminense",meta:"Para reuniões com a Arteris, ANTT e demais stakeholders",priority:"media"},
+      {id:"c4",text:"Criar plano de fundo Teams interno: só logo Embrasca (discreto)",meta:"Para reuniões internas da equipe",priority:"baixa"},
+      {id:"c5",text:"Definir matriz de comunicação: quem comunica o quê, para quem e por qual canal",meta:"NF → Portal Arteris | Técnico → ponto focal | Entregas → e-mail + APM | Riscos → gestor",priority:"media"},
+      {id:"c6",text:"Realizar kick-off interno com toda a equipe antes da reunião com a Arteris",meta:"Alinhamento: escopo, papéis, ferramentas, prazos e regras do projeto",priority:"alta"},
+      {id:"c7",text:"Realizar kick-off com a Arteris Fluminense (pontos focais, fluxos, cronograma validado)",meta:"Previsto nas Semanas 1 e 2 — saída: plano de trabalho detalhado e validado",priority:"alta"},
+    ]},
+  { id:"rh", icon:"👥", iconBg:"#FAEEDA", title:"Equipe e obrigações trabalhistas", badge:"badge-rh", badgeLabel:"RH / Adm",
+    items:[
+      {id:"h1",text:"Confirmar formalização dos contratos de trabalho ou PJ de toda a equipe alocada",meta:"Todos devem ter CTPS registrada (CLT) ou contrato PJ formalizado antes do início",priority:"alta"},
+      {id:"h2",text:"Confirmar registros CTF no IBAMA para profissionais com atividades ambientais reguladas",meta:"Beatriz: CTF 7852122 | Cristiane: CTF 5236894 — verificar validade e regularidade",priority:"alta"},
+      {id:"h3",text:"Agendar integração SESMT para toda a equipe que acessa dependências da Arteris",meta:"Obrigatório antes de qualquer atividade em campo ou instalações — cláusula 8.1.1",priority:"alta"},
+      {id:"h4",text:"Definir e documentar matriz de pontos focais internos por PDS/PS",meta:"Beatriz = coord. geral | Cristiane = ambiental | Flaviane = social | especialistas = temas específicos",priority:"alta"},
+      {id:"h5",text:"Criar processo para mobilização de especialistas complementares",meta:"Previsto na proposta técnica — processo ágil para acionamento sem perder prazo",priority:"media"},
+    ]},
+];
+
+let state = {};
+let currentFilter = 'all';
+
+function setSyncStatus(status, msg) {
+  const dot = document.getElementById('sync-dot');
+  const txt = document.getElementById('sync-text');
+  dot.className = 'sync-dot ' + status;
+  txt.textContent = msg;
+  if (status === 'ok') {
+    const now = new Date();
+    document.getElementById('sync-time').textContent = 'Última sync: ' + now.toLocaleTimeString('pt-BR', {hour:'2-digit',minute:'2-digit',second:'2-digit'});
+  }
+}
+
+function updateStats() {
+  let total=0, done=0, altaPend=0, frentesAbertas=0;
+  DATA.forEach(f => {
+    let fDone=0;
+    f.items.forEach(i => {
+      total++;
+      if (state[i.id]) { done++; fDone++; }
+      else if (i.priority==='alta') altaPend++;
+    });
+    if (fDone < f.items.length) frentesAbertas++;
+  });
+  const pct = total>0 ? Math.round(done/total*100) : 0;
+  document.getElementById('s-total').textContent = total;
+  document.getElementById('s-done').textContent = done;
+  document.getElementById('s-alta').textContent = altaPend;
+  document.getElementById('s-frentes').textContent = frentesAbertas;
+  document.getElementById('pct-label').textContent = pct+'%';
+  document.getElementById('progress-fill').style.width = pct+'%';
+}
+
+function updateFrenteCount(fid) {
+  const f = DATA.find(x=>x.id===fid);
+  if (!f) return;
+  const done = f.items.filter(i=>state[i.id]).length;
+  const el = document.getElementById('count-'+fid);
+  if (el) el.textContent = done+'/'+f.items.length;
+}
+
+function refreshAll() {
+  DATA.forEach(f => {
+    f.items.forEach(i => {
+      const cb = document.getElementById(i.id);
+      const txt = document.getElementById('txt-'+i.id);
+      if (cb) cb.checked = !!state[i.id];
+      if (txt) txt.classList.toggle('done', !!state[i.id]);
+    });
+    updateFrenteCount(f.id);
+  });
+  updateStats();
+  applyFilter();
+}
+
+function applyFilter() {
+  DATA.forEach(f => {
+    f.items.forEach(i => {
+      const row = document.getElementById('row-'+i.id);
+      if (!row) return;
+      let show = true;
+      if (currentFilter==='alta') show = i.priority==='alta' && !state[i.id];
+      else if (currentFilter==='pendentes') show = !state[i.id];
+      else if (currentFilter==='concluidos') show = !!state[i.id];
+      row.style.display = show ? '' : 'none';
+    });
+  });
+}
+
+async function saveItem(itemId, checked) {
+  setSyncStatus('loading', 'Salvando para toda a equipe...');
+  try {
+    await update(checklistRef, { [itemId]: checked });
+    setSyncStatus('ok', 'Salvo e visível para toda a equipe');
+  } catch(e) {
+    setSyncStatus('err', 'Erro ao salvar — verifique sua conexão');
+  }
+}
+
+function buildWidget() {
+  const container = document.getElementById('frentes-container');
+  DATA.forEach((f, fi) => {
+    const fDiv = document.createElement('div');
+    fDiv.className = 'frente';
+
+    const header = document.createElement('div');
+    header.className = 'frente-header' + (fi===0?' open':'');
+    header.setAttribute('role','button');
+    header.setAttribute('tabindex','0');
+    header.innerHTML = `
+      <div class="frente-icon" style="background:${f.iconBg}" aria-hidden="true">${f.icon}</div>
+      <span class="frente-title">${f.title}</span>
+      <span class="frente-badge ${f.badge}">${f.badgeLabel}</span>
+      <span class="frente-count" id="count-${f.id}">0/${f.items.length}</span>
+      <svg class="chevron ${fi===0?'open':''}" id="chev-${f.id}" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><polyline points="6 9 12 15 18 9"></polyline></svg>`;
+
+    const list = document.createElement('div');
+    list.className = 'items-list'+(fi===0?' open':'');
+    list.id = 'list-'+f.id;
+
+    f.items.forEach(item => {
+      const pClass = {alta:'p-alta',media:'p-media',baixa:'p-baixa'}[item.priority];
+      const row = document.createElement('label');
+      row.className = 'item';
+      row.id = 'row-'+item.id;
+      row.htmlFor = item.id;
+      row.innerHTML = `
+        <input type="checkbox" class="item-cb" id="${item.id}" aria-label="${item.text}">
+        <div class="item-body">
+          <div class="item-row">
+            <span class="item-text" id="txt-${item.id}">${item.text}</span>
+            <span class="priority ${pClass}">${item.priority}</span>
+          </div>
+          <div class="item-meta">${item.meta}</div>
+        </div>`;
+      row.querySelector('input').addEventListener('change', function() {
+        state[item.id] = this.checked;
+        document.getElementById('txt-'+item.id).classList.toggle('done', this.checked);
+        updateStats();
+        updateFrenteCount(f.id);
+        applyFilter();
+        saveItem(item.id, this.checked);
+      });
+      list.appendChild(row);
+    });
+
+    const toggle = () => {
+      const isOpen = list.classList.contains('open');
+      list.classList.toggle('open', !isOpen);
+      header.classList.toggle('open', !isOpen);
+      document.getElementById('chev-'+f.id).classList.toggle('open', !isOpen);
+    };
+    header.addEventListener('click', toggle);
+    header.addEventListener('keydown', e => { if(e.key==='Enter'||e.key===' '){e.preventDefault();toggle();} });
+
+    fDiv.appendChild(header);
+    fDiv.appendChild(list);
+    container.appendChild(fDiv);
+  });
+}
+
+// Filters
+document.querySelectorAll('.filter-btn').forEach(btn => {
+  btn.addEventListener('click', () => {
+    document.querySelectorAll('.filter-btn').forEach(b=>b.classList.remove('active'));
+    btn.classList.add('active');
+    currentFilter = btn.dataset.filter;
+    applyFilter();
+  });
+});
+
+document.getElementById('gen-date').textContent = new Date().toLocaleDateString('pt-BR');
+
+// Build UI first, then connect Firebase listener
+buildWidget();
+setSyncStatus('loading', 'Conectando ao Firebase...');
+
+// Firebase realtime listener — atualiza para todos em tempo real
+onValue(checklistRef, (snapshot) => {
+  const data = snapshot.val();
+  state = data || {};
+  refreshAll();
+  setSyncStatus('ok', 'Progresso sincronizado com a equipe');
+}, (error) => {
+  setSyncStatus('err', 'Erro de conexão — ' + error.message);
+});
+
+</script>
+</body>
+</html>
